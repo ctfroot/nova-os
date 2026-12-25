@@ -1,0 +1,29 @@
+pkgname=nova-core
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="NOVA OS kimliği, karşılama ekranı ve sistem aracı"
+arch=('aarch64' 'armv7h')
+license=('MIT')
+depends=('gcc-libs' 'glibc' 'filesystem')
+makedepends=('cargo')
+install=nova-core.install
+
+# Paket, depodaki yerel kaynaklardan derlenir.
+build() {
+  CARGO_TARGET_DIR="$srcdir/target" \
+    cargo build --release --locked --manifest-path "$startdir/../../Cargo.toml"
+}
+
+check() {
+  CARGO_TARGET_DIR="$srcdir/target" \
+    cargo test --release --locked --manifest-path "$startdir/../../Cargo.toml"
+}
+
+package() {
+  local repo="$startdir/../.."
+  install -Dm755 "$srcdir/target/release/novactl" "$pkgdir/usr/bin/novactl"
+  install -Dm644 "$repo/configs/nova.issue" "$pkgdir/etc/issue.d/nova.issue"
+  install -Dm644 "$repo/configs/nova-welcome.sh" "$pkgdir/etc/profile.d/nova-welcome.sh"
+  install -Dm644 "$repo/configs/nova-identity.hook" "$pkgdir/usr/share/libalpm/hooks/nova-identity.hook"
+  install -Dm644 "$repo/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

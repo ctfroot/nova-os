@@ -1,0 +1,10 @@
+# Arch'ın filesystem paketi güncellenince NOVA kimliğini yeniden uygular.
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = filesystem
+
+[Action]
+Description = NOVA OS kimliği yeniden uygulanıyor...
+When = PostTransaction
+Exec = /usr/bin/novactl identity apply
